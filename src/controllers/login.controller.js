@@ -1,20 +1,37 @@
 const { loginService } = require('../services');
+const injector = require('../functions/index');
 
 const loginOtp = async(req,res) =>{
     try{
         const loginData = req.body;
         const loginResult = await loginService.loginMember(loginData);
-        console.log(loginResult)
+        console.log(loginResult,loginData)
         if(loginResult.success == false)
             return res.status(500).json({ success: false, message: loginResult.message });
-        else
-            return res.status(200).json({ success: true, message: loginResult.message });
+        else{
+            res.status(200).json({ success: true, message: loginResult.message });
+            
+        }
 
     }
     catch (error){
          return res.status(500).json({ success: false, message: 'Failed to login' });
     }
 }
+
+const otp = async(req,res) =>{
+    try{
+        const loginResult = await loginService.otp(req.body.email);
+        console.log(loginResult)
+        res.status(200).json({ success: true, message: "Otp sent" });
+            injector.sendOtp(loginResult[0].loginotp, req.body.email, loginResult[0].name)
+            .catch((err) => console.error('Failed to send OTP email:', err));
+    }
+    catch (error){
+         res.status(500).json({ success: false, message: 'Failed to login' });
+    }
+}
+
 
 const login = async(req,res) =>{
     try{
@@ -64,6 +81,7 @@ const logout = async(req,res) =>{
 }
 
 module.exports = {
+    otp,
     loginOtp, 
     login,
     memberDetails,
